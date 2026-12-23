@@ -27,9 +27,8 @@ return {
         wgsl_analyzer = {
           cmd = { "wgsl-analyzer" },
           filetypes = { "wgsl" },
-          root_dir = function(fname)
-            local util = require("lspconfig.util")
-            return util.find_git_ancestor(fname) or util.path.dirname(fname)
+          root_dir = function(bufnr, on_dir)
+            on_dir(vim.fs.root(bufnr, ".git") or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
           end,
           settings = {},
         },
@@ -54,8 +53,7 @@ return {
     ft = "wgsl",
     enabled = function()
       -- Only enable if tree-sitter WGSL is not available
-      local parsers = require("nvim-treesitter.parsers")
-      return not parsers.has_parser("wgsl")
+      return #vim.api.nvim_get_runtime_file("parser/wgsl.*", false) == 0
     end,
   },
 }
